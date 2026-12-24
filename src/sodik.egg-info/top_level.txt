@@ -1,0 +1,14 @@
+actions
+annotation_classes
+cli
+dataset
+edge_detection
+evaluation
+gradient_computation
+line_segment_detection
+logging_config
+polygon_detection
+polygon_recognition
+processing
+result_viewer
+visualize

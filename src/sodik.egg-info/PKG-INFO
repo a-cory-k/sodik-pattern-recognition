@@ -1,0 +1,200 @@
+Metadata-Version: 2.4
+Name: sodik
+Version: 0.1.0
+Summary: Project at FoxCom in collaboration with CIIRC for automatic railway sign detection
+Requires-Python: >=3.14
+Description-Content-Type: text/markdown
+Requires-Dist: cairosvg>=2.9.0
+Requires-Dist: click>=8.3.1
+Requires-Dist: dash>=4.1.0
+Requires-Dist: inquirerpy>=0.3.4
+Requires-Dist: ipywidgets>=8.1.8
+Requires-Dist: loguru>=0.7.3
+Requires-Dist: matplotlib>=3.10.8
+Requires-Dist: nbformat>=5.10.4
+Requires-Dist: numba>=0.63.1
+Requires-Dist: numpy>=2.3.5
+Requires-Dist: opencv-contrib-python>=4.13.0.92
+Requires-Dist: pillow>=12.1.1
+Requires-Dist: plotly>=6.6.0
+Requires-Dist: profila>=0.3.2
+Requires-Dist: pyopengl>=3.1.10
+Requires-Dist: pyqtgraph>=0.14.0
+Requires-Dist: pyside6>=6.11.1
+Requires-Dist: rich>=14.3.2
+Requires-Dist: scikit-learn>=1.8.0
+Requires-Dist: scipy>=1.17.1
+Requires-Dist: tqdm>=4.67.3
+Requires-Dist: torch>=2.0.0
+Requires-Dist: pandas>=3.0.3
+Requires-Dist: torchvision>=0.27.0
+Requires-Dist: fastapi
+Requires-Dist: uvicorn[standard]
+Requires-Dist: sqlmodel
+Requires-Dist: python-multipart
+Requires-Dist: transformers>=5.14.1
+
+# SODIK
+
+## Setup (uv)
+
+Install `uv`:
+
+```bash
+curl -LsSf https://astral.sh/uv/install.sh | sh
+```
+
+Sync the project environment:
+
+```bash
+uv sync
+```
+
+Run CLI via uv:
+
+```bash
+uv run sodik -h
+```
+
+Or activate the environment once and run:
+
+```bash
+source .venv/bin/activate
+sodik -h
+```
+
+## Data Mounting
+
+If you are a CIIRC employee and have access to `data.ciirc.cvut.cz` SSH server, you can run:
+
+```bash
+./scripts/mount_remote.sh
+```
+
+You will be asked for your CIIRC username and password.
+On Linux, the default mounting location is `/mnt/videopi`, on Mac `~/mnt/videopi`.
+
+## CLI (`sodik`)
+
+The CLI supports two modes:
+
+- No arguments: interactive mode (Inquirer menu).
+- With arguments: flags mode.
+
+### Flags mode quick usage
+
+Show help:
+
+```bash
+uv run sodik -h
+```
+
+List configured dataset roots from `config/settings.json`:
+
+```bash
+uv run sodik -l
+```
+
+List sequences for one dataset root:
+
+```bash
+uv run sodik -ls -d FoxCom
+```
+
+`-d/--dataset-root` accepts either:
+
+- full path, e.g. `/Users/me/mnt/Data/FoxCom`
+- configured dataset name from `datasets_paths`, e.g. `FoxCom`
+
+Process whole sequence:
+
+```bash
+uv run sodik -d FoxCom -s good_light
+```
+
+Process every nth image in a sequence:
+
+```bash
+uv run sodik -d FoxCom -s good_light -n 10
+```
+
+Process only annotated images:
+
+```bash
+uv run sodik -d FoxCom -s good_light --annotated-only
+```
+
+Process every nth annotated image:
+
+```bash
+uv run sodik -d FoxCom -s good_light --annotated-only -n 10
+```
+
+Open the viewer for the selected images:
+
+```bash
+uv run sodik -d FoxCom -s good_light --viewer -n 10
+```
+
+Process one file from sequence:
+
+```bash
+uv run sodik -d FoxCom -s good_light -f IMG_0001.jpg
+```
+
+Use comma-separated filenames to process multiple files:
+
+```bash
+uv run sodik -d FoxCom -s good_light -f IMG_0001.jpg,IMG_0002.jpg
+```
+
+### Settings
+
+Dataset roots are configured in `config/settings.json`:
+
+```json
+{
+  "data_root": "~/mnt/sodik/Data",
+  "log_level": "INFO",
+  "datasets_paths": [
+    "FoxCom",
+    "SZ"
+  ]
+}
+```
+
+`data_root` is optional. When omitted, the default data root is `~/mnt/sodik/Data` on macOS
+and `/mnt/sodik/Data` on Linux. `datasets_paths` may also contain full dataset-root paths
+for backwards compatibility. Invalid or unavailable roots are skipped at runtime.
+
+## Expected data structure
+
+Expected hierarchy:
+
+```text
+dataset_root/
+	sequence_A/
+		images/
+			000001.jpg
+			000002.jpg
+			...
+		annotations.json
+	sequence_B/
+		images/
+			...
+		annotations.json
+```
+
+Notes:
+
+- `dataset_root` contains multiple sequence directories.
+- Each `sequence` should contain sortable image filenames (lexicographic order is used).
+- Images can also be directly in the sequence root (if `images/` is missing).
+- Annotation file is expected as `annotations.json` (or `instances_default.json` fallback).
+- Annotation format is COCO (v1.0-style keys): top-level `images`, `annotations`, `categories`. Supports tracks.
+
+When getting a warning that TBB version is not what numba is expecting, run this command:
+
+```
+LD_LIBRARY_PATH=<project_root>/.venv/lib:$LD_LIBRARY_PATH
+```

@@ -1,0 +1,36 @@
+.venv/
+**/__pycache__/**
+SOURCES.txt
+*.egg-info/
+
+.DS_Store
+logs/
+output/
+tmp/
+
+settings.json
+
+tests/fail_artifacts**
+.pytest_cache/
+.idea/
+
+embeddings_cache.npz
+# local data, caches and tool state (not part of the code release)
+.idea/
+.claude/
+.virtual_documents/
+scripts/hard_negative_junk/
+scripts/**/__pycache__/
+scripts/.ipynb_checkpoints/
+annotation_tool/backend/data/
+annotation_tool/frontend/node_modules/
+*.npz
+*.pt
+
+# score caches (large); regenerate with the scripts
+*.pkl
+
+# not part of the release
+AGENTS.md
+PROFILING.md
+docs/paper_draft/
